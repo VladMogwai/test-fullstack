@@ -1,0 +1,19 @@
+{
+  "name": "test-fullstack",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Full-stack live-coding exercise: a small Todos app built with Express, React + Vite and TypeScript.",
+  "workspaces": [
+    "packages/backend",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w backend && npm run build -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

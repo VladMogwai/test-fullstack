@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+.env
+.env.local
+
+# Interviewer-only notes — kept locally, never committed
+INTERVIEWER.md

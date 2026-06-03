@@ -1,0 +1,15 @@
+:root {
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+/*
+ * Styling is intentionally minimal.
+ * Part of the exercise is to make the UI presentable: the list, the input,
+ * the add button, the checkboxes, the "completed" visual state, and overall
+ * spacing. Feel free to organise CSS however you think is best.
+ */
