@@ -1,37 +1,71 @@
 import { useEffect, useState } from "react";
 import type { Todo } from "./types";
+import { AddTodoForm } from "./components/AddTodoForm";
+import { TodoItem } from "./components/TodoItem";
 
-const API_URL = "http://localhost:3001";
+const API_URL = window.location.hostname === "localhost"
+  ? "http://localhost:3001"
+  : `${window.location.protocol}//${window.location.hostname.replace(/-\d+\./, "-3001.")}`;
+
+
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+  if (!res.ok) {
+    const { error } = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(error);
+  }
+  return res.json();
+}
 
 function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  // Load the initial list from the backend.
   useEffect(() => {
-    fetch(`${API_URL}/todos`)
-      .then((res) => res.json())
-      .then((data: Todo[]) => setTodos(data));
+    apiFetch<Todo[]>("/todos")
+      .then(setTodos)
+      .catch((e) => setError(e.message));
   }, []);
 
-  // -------------------------------------------------------------------------
-  // TODO (Task 1) — Add a new todo
-  //   - Add an <input> for the title and a <button> to submit.
-  //   - Track the input value with state.
-  //   - On submit, POST to `${API_URL}/todos` and update the list.
-  // -------------------------------------------------------------------------
+  async function handleAdd(title: string) {
+    try {
+      const todo = await apiFetch<Todo>("/todos", {
+        method: "POST",
+        body: JSON.stringify({ title }),
+      });
+      setTodos((prev) => [...prev, todo]);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
 
-  // -------------------------------------------------------------------------
-  // TODO (Task 2) — Toggle a todo
-  //   - Add a checkbox to each list item.
-  //   - On change, PATCH `${API_URL}/todos/:id` and reflect the new state.
-  // -------------------------------------------------------------------------
+  async function handleToggle(id: number, completed: boolean) {
+    try {
+      const updated = await apiFetch<Todo>(`/todos/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ completed }),
+      });
+      setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
 
   return (
-    <main>
+    <main className="container">
       <h1>Todos</h1>
-      <ul>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <AddTodoForm onAdd={handleAdd} />
+      <ul className="todo-list">
         {todos.map((todo) => (
-          <li key={todo.id}>{todo.title}</li>
+          <TodoItem key={todo.id} todo={todo} onToggle={handleToggle} />
         ))}
       </ul>
     </main>
